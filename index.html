@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>1 - 10 algengustu orðin í íslenskum námsbókum</title>
+    <style>
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            text-align: center; 
+            background-color: #f0f4f8; 
+            margin: 0;
+            padding: 2vh 5vw; 
+            height: 95vh; 
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-sizing: border-box;
+        }
+        .container { 
+            width: 100%; 
+            max-width: 1200px; 
+            background: white; 
+            padding: 30px 40px; 
+            border-radius: 20px; 
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            max-height: 100%;
+            overflow-y: auto;
+        }
+        h1 {
+            color: #1a73e8;
+            font-size: 2em;
+            margin-top: 0;
+            margin-bottom: 15px;
+        }
+        /* Framvindustika */
+        .progress-container {
+            width: 100%;
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            height: 20px;
+        }
+        #progress-bar {
+            height: 100%;
+            width: 0%;
+            background-color: #34a853;
+            border-radius: 10px;
+            transition: width 0.5s ease-in-out;
+        }
+        
+        #target { 
+            font-size: 2.5em; 
+            margin: 15px 0; 
+            color: #222; 
+        }
+        .btn { 
+            padding: 12px 25px; 
+            font-size: 1.2em; 
+            margin: 5px; 
+            cursor: pointer; 
+            border: none; 
+            border-radius: 8px; 
+            background-color: #1a73e8; 
+            color: white; 
+            transition: 0.3s; 
+            font-weight: bold;
+        }
+        .btn:hover { background-color: #1557b0; transform: scale(1.02); }
+        .recording { background-color: #d93025; animation: pulse 1.5s infinite; }
+        .recording:hover { background-color: #b3140b; }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        #media-box { 
+            font-size: 1.1em; 
+            color: #444; 
+            text-align: left; 
+            background: #f8fbff; 
+            padding: 15px 30px; 
+            border-radius: 12px; 
+            line-height: 1.8; 
+            border-left: 6px solid #1a73e8; 
+            margin-top: 15px;
+            display: inline-block;
+            min-width: 50%;
+        }
+        #spoken {
+            margin-top: 15px; 
+            font-size: 1.4em;
+            font-style: italic; 
+            color: #555;
+        }
+        #result {
+            font-weight: bold; 
+            font-size: 1.8em; 
+            margin-top: 5px; 
+            color: #1a73e8;
+        }
+        .nav-btns { margin-top: 20px; }
+        #counter { font-size: 1.2em; color: #666; font-weight: bold; margin-bottom: 10px; }
+        
+        /* Fyrir nafnainnslátt */
+        #studentName {
+            font-size: 1.5em;
+            padding: 10px;
+            margin: 20px 0;
+            width: 80%;
+            max-width: 400px;
+            border: 2px solid #1a73e8;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container" id="app">
+    <h1>1 - 10 algengustu orðin í íslenskum námsbókum</h1>
+    
+    <div class="progress-container">
+        <div id="progress-bar"></div>
+    </div>
+
+    <div id="counter"></div>
+    
+    <div id="target"></div>
+    
+    <button id="record-btn" class="btn" onclick="toggleRecord()">🎤 Tala</button>
+    
+    <div id="spoken"></div>
+    <div id="result"></div>
+
+    <div id="media-box"></div>
+
+    <div class="nav-btns">
+        <button class="btn" style="background-color: #5f6368;" onclick="prevExercise()">⬅️ Fyrri</button>
+        <button class="btn" style="background-color: #5f6368;" onclick="nextExercise()">Næsta ➡️</button>
+    </div>
+</div>
+
+<script>
+const exerciseData = [
+    { 
+        text: "Þú talar <b>og</b> ég hlusta.", 
+        translations: "Enska: You speak <b>and</b> I listen.<br>Pólska: Ty mówisz, <b>a</b> ja słucham.<br>Spænska: Tú hablas <b>y</b> yo escucho.<br>Víetnamska: Bạn nói <b>và</b> tôi nghe.<br>Arabíska: أنت تتحدث <b>و</b>أنا أستمع.<br>Rússneska: Ты говоришь, <b>а</b> я слушаю.<br>Úkraínska: Ти говориш, <b>а</b> я слухаю.<br>Persneska: تو حرف می‌زنی <b>و</b> من گوش می‌دهم." 
+    },
+    { 
+        text: "Gaman <b>að</b> sjá þig í skólanum.", 
+        translations: "Enska: Good <b>to</b> see you at school.<br>Pólska: Miło cię <b>widzieć</b> w szkole.<br>Spænska: Qué bueno verte en la escuela.<br>Víetnamska: Rất vui được gặp bạn ở trường.<br>Arabíska: من الجيد رؤيتك في المدرسة.<br>Rússneska: Рад видеть тебя в школе.<br>Úkraínska: Радий бачити тебе в школі.<br>Persneska: از دیدنت در مدرسه خوشحالم." 
+    },
+    { 
+        text: "Þú ert nemandi <b>í</b> FB.", 
+        translations: "Enska: You are a student <b>at</b> FB.<br>Pólska: Jesteś uczniem <b>w</b> FB.<br>Spænska: Eres estudiante <b>en</b> FB.<br>Víetnamska: Bạn là học sinh <b>tại</b> FB.<br>Arabíska: أنت طالب <b>في</b> FB.<br>Rússneska: Ты ученик <b>в</b> FB.<br>Úkraínska: Ти учень <b>у</b> FB.<br>Persneska: تو دانش‌آموز FB هستی." 
+    },
+    { 
+        text: "Tölvan er <b>á</b> borðinu.", 
+        translations: "Enska: The computer is <b>on</b> the table.<br>Pólska: Komputer jest <b>na</b> stole.<br>Spænska: La computadora está <b>en</b> la mesa.<br>Víetnamska: Máy tính <b>ở trên</b> bàn.<br>Arabíska: الكمبيوتر <b>على</b> الطاولة.<br>Rússneska: Компьютер <b>на</b> столе.<br>Úkraínska: Комп'ютер <b>на</b> столі.<br>Persneska: کامپیوتر <b>روی</b> میز است." 
+    },
+    { 
+        text: "Þetta <b>er</b> mjög góð bók.", 
+        translations: "Enska: This <b>is</b> a very good book.<br>Pólska: To <b>jest</b> bardzo dobra książka.<br>Spænska: Este <b>es</b> un muy buen libro.<br>Víetnamska: Đây <b>là</b> một cuốn sách rất hay.<br>Arabíska: هذا كتاب جيد جدا.<br>Rússneska: Это очень хорошая книга.<br>Úkraínska: Це дуже гарна книга.<br>Persneska: این یک کتاب بسیار خوب <b>است</b>." 
+    },
+    { 
+        text: "Hér er textinn <b>sem</b> þú átt að lesa.", 
+        translations: "Enska: Here is the text <b>that</b> you should read.<br>Pólska: Oto tekst, <b>który</b> powinieneś przeczytać.<br>Spænska: Aquí está el texto <b>que</b> debes leer.<br>Víetnamska: Đây là văn bản <b>mà</b> bạn nên đọc.<br>Arabíska: هنا النص <b>الذي</b> يجب أن تقرأه.<br>Rússneska: Вот текст, <b>который</b> ты должен прочитать.<br>Úkraínska: Ось текст, <b>який</b> ти повинен прочитати.<br>Persneska: این متنی است <b>که</b> باید بخوانی." 
+    },
+    { 
+        text: "Velkomin <b>til</b> okkar í tíma.", 
+        translations: "Enska: Welcome <b>to</b> our class.<br>Pólska: Witamy <b>na</b> naszych zajęciach.<br>Spænska: Bienvenidos <b>a</b> nuestra clase.<br>Víetnamska: Chào mừng <b>đến</b> với lớp học của chúng tôi.<br>Arabíska: مرحبا بكم <b>في</b> صفنا.<br>Rússneska: Добро пожаловать <b>на</b> наш урок.<br>Úkraínska: Ласкаво просимо <b>на</b> наш урок.<br>Persneska: <b>به</b> کلاس ما خوش آمدید." 
+    },
+    { 
+        text: "<b>Við</b> lærum saman í dag.", 
+        translations: "Enska: <b>We</b> study together today.<br>Pólska: <b>My</b> uczymy się dzisiaj razem.<br>Spænska: <b>Nosotros</b> estudiamos juntos hoy.<br>Víetnamska: <b>Chúng ta</b> học cùng nhau hôm nay.<br>Arabíska: <b>نحن</b> ندرس معا اليوم.<br>Rússneska: Сегодня <b>мы</b> учимся вместе.<br>Úkraínska: Сьогодні <b>ми</b> вчимося разом.<br>Persneska: <b>ما</b> امروز با هم درس می‌خوانیم." 
+    },
+    { 
+        text: "Við tölum <b>um</b> prófið.", 
+        translations: "Enska: We talk <b>about</b> the test.<br>Pólska: Rozmawiamy <b>o</b> egzaminie.<br>Spænska: Hablamos <b>sobre</b> el examen.<br>Víetnamska: Chúng ta nói <b>về</b> bài kiểm tra.<br>Arabíska: نحن نتحدث <b>عن</b> الاختبار.<br>Rússneska: Мы говорим <b>о</b> тесте.<br>Úkraínska: Ми говоримо <b>про</b> тест.<br>Persneska: ما <b>درباره</b> امتحان صحبت می‌کنیم." 
+    },
+    { 
+        text: "<b>Það</b> gengur mjög vel hjá þér.", 
+        translations: "Enska: <b>It</b> is going very well for you.<br>Pólska: <b>To</b> idzie ci bardzo dobrze.<br>Spænska: <b>Te</b> está yendo muy bien.<br>Víetnamska: Bạn đang làm rất tốt.<br>Arabíska: <b>إنها</b> تسير بشكل جيد جدا بالنسبة لك.<br>Rússneska: У тебя <b>это</b> идет очень хорошо.<br>Úkraínska: У тебе <b>це</b> йде дуже добре.<br>Persneska: <b>آن</b> برای تو خیلی خوب پیش می‌رود." 
+    }
+];
+
+let currentIndex = 0;
+let recognition;
+let isRecording = false;
+let autoAdvanceTimer = null;
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang = 'is-IS';
+    recognition.continuous = false;
+    recognition.interimResults = false;
+} else {
+    alert("Þessi vafri styður ekki talgreiningu. Notaðu Chrome eða Edge á tölvu.");
+}
+
+window.onload = () => { 
+    localStorage.clear(); 
+    updateUI(); 
+};
+
+function updateProgress() {
+    let correctCount = 0;
+    for (let i = 0; i < exerciseData.length; i++) {
+        if (localStorage.getItem('score_' + i) === '100') {
+            correctCount++;
+        }
+    }
+    const percent = (correctCount / exerciseData.length) * 100;
+    document.getElementById('progress-bar').style.width = percent + '%';
+    return correctCount;
+}
+
+function updateUI() {
+    clearTimeout(autoAdvanceTimer); 
+    const correctCount = updateProgress();
+
+    if (currentIndex >= exerciseData.length) {
+        if (correctCount === exerciseData.length) {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: 100%;"></div></div>
+                <h1 style="color: #34a853; font-size: 2.5em;">Frábært! Þú náðir 100% árangri! 🎉</h1>
+                <p style="font-size: 1.2em; color: #555;">Skrifaðu nafnið þitt hér að neðan til að sækja viðurkenningarskjalið þitt.</p>
+                <input type="text" id="studentName" placeholder="Skrifaðu nafnið þitt hér" autocomplete="off"><br>
+                <button class="btn" style="background-color: #1a73e8; font-size: 1.5em; padding: 15px 30px; margin-top: 10px;" onclick="downloadCert()">🏆 Sækja viðurkenningarskjal</button>
+                <br><br>
+                <button class="btn" style="background-color: #5f6368;" onclick="location.reload()">🔄 Byrja aftur</button>
+            `;
+        } else {
+            document.getElementById('app').innerHTML = `
+                <div class="progress-container"><div id="progress-bar" style="width: ${(correctCount/exerciseData.length)*100}%;"></div></div>
+                <h1 style="color: #fbbc05; font-size: 2em;">Þú ert næstum því búin(n)!</h1>
+                <p style="font-size: 1.2em;">Þú hefur klárað ${correctCount} af ${exerciseData.length} setningum með 100% árangri.</p>
+                <p style="font-size: 1.1em; color: #555;">Farðu til baka og reyndu aftur við þær sem vantaði upp á til að fá skjalið.</p>
+                <button class="btn" style="background-color: #5f6368;" onclick="currentIndex = 0; updateUI();">⬅️ Fara til baka á fyrstu</button>
+            `;
+        }
+        return;
+    }
+
+    const curr = exerciseData[currentIndex];
+    document.getElementById('target').innerHTML = curr.text;
+    document.getElementById('counter').innerText = `Setning ${currentIndex + 1} af ${exerciseData.length}`;
+    document.getElementById('media-box').innerHTML = curr.translations;
+
+    const savedScore = localStorage.getItem('score_' + currentIndex);
+    const savedText = localStorage.getItem('text_' + currentIndex);
+
+    if (savedScore) {
+        document.getElementById('result').innerText = `Einkunn: ${savedScore}%`;
+        document.getElementById('spoken').innerText = `Þú sagðir: "${savedText}"`;
+    } else {
+        document.getElementById('result').innerText = "";
+        document.getElementById('spoken').innerText = "";
+    }
+}
+
+function nextExercise() {
+    currentIndex++;
+    updateUI();
+}
+
+function prevExercise() {
+    if (currentIndex > 0) {
+        currentIndex--;
+        updateUI();
+    }
+}
+
+function toggleRecord() {
+    if (!recognition) return;
+
+    const btn = document.getElementById('record-btn');
+    if (isRecording) {
+        recognition.stop();
+        isRecording = false;
+        btn.innerText = "🎤 Tala";
+        btn.classList.remove('recording');
+    } else {
+        try {
+            recognition.start();
+            isRecording = true;
+            btn.innerText = "🛑 Stöðva";
+            btn.classList.add('recording');
+            document.getElementById('result').innerText = "Hlusta...";
+            document.getElementById('spoken').innerText = "";
+        } catch(e) {
+            console.log("Villa í upptöku: " + e);
+        }
+    }
+
+    recognition.onresult = (event) => {
+        let spoken = event.results[0][0].transcript;
+        
+        spoken = spoken.trim();
+        if (spoken.length > 0) {
+            spoken = spoken.charAt(0).toUpperCase() + spoken.slice(1);
+            if (!spoken.match(/[.!?]$/)) {
+                spoken += ".";
+            }
+        }
+
+        document.getElementById('spoken').innerText = `Þú sagðir: "${spoken}"`;
+        
+        const cleanTargetText = exerciseData[currentIndex].text.replace(/<[^>]*>?/gm, '');
+        const score = compare(cleanTargetText, spoken);
+        
+        document.getElementById('result').innerText = `Einkunn: ${score}%`;
+
+        localStorage.setItem('score_' + currentIndex, score);
+        localStorage.setItem('text_' + currentIndex, spoken);
+        updateProgress();
+
+        setTimeout(() => {
+            if (isRecording) toggleRecord();
+        }, 800);
+
+        if (score === 100) {
+            autoAdvanceTimer = setTimeout(() => {
+                nextExercise();
+            }, 1500); 
+        }
+    };
+}
+
+function compare(s1, s2) {
+    const clean = s => s.toLowerCase().replace(/[.,/#!$%^&*;:{}=\-_`~()]/g,"").trim();
+    const w1 = clean(s1).split(/\s+/); 
+    const w2 = clean(s2).split(/\s+/);
+    let m = 0; 
+    w1.forEach(w => { if(w2.includes(w)) m++; });
+    
+    let rawScore = Math.round((m / Math.max(w1.length, w2.length)) * 100) || 0;
+    const allowedValues = [0, 10, 30, 50, 70, 90, 100];
+    
+    return allowedValues.reduce((prev, curr) => {
+        return (Math.abs(curr - rawScore) < Math.abs(prev - rawScore) ? curr : prev);
+    });
+}
+
+function downloadCert() {
+    const studentNameInput = document.getElementById('studentName');
+    const studentName = studentNameInput ? studentNameInput.value.trim() : "";
+    
+    if (studentName === "") {
+        alert("Vinsamlegast skrifaðu nafnið þitt fyrst!");
+        return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 900;
+    canvas.height = 600;
+    const ctx = canvas.getContext('2d');
+    
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    
+    ctx.strokeStyle = '#1a73e8';
+    ctx.lineWidth = 15;
+    ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+    ctx.strokeStyle = '#fbbc05';
+    ctx.lineWidth = 5;
+    ctx.strokeRect(40, 40, canvas.width - 80, canvas.height - 80);
+    
+    ctx.fillStyle = '#1a73e8';
+    ctx.textAlign = 'center';
+    ctx.font = 'bold 50px Arial';
+    ctx.fillText('Viðurkenning', canvas.width / 2, 140);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('Þetta skjal staðfestir að', canvas.width / 2, 220);
+    
+    ctx.fillStyle = '#000000';
+    ctx.font = 'bold 45px Arial';
+    ctx.fillText(studentName, canvas.width / 2, 290);
+    
+    ctx.fillStyle = '#333333';
+    ctx.font = '24px Arial';
+    ctx.fillText('hefur lokið æfingunni með glæsibrag:', canvas.width / 2, 360);
+
+    ctx.fillStyle = '#1a73e8';
+    ctx.font = 'bold 30px Arial';
+    ctx.fillText('1 - 10 algengustu orðin í íslenskum námsbókum', canvas.width / 2, 420);
+    
+    ctx.fillStyle = '#34a853';
+    ctx.font = 'italic 28px Arial';
+    ctx.fillText('Frábær árangur! Haltu áfram að æfa þig.', canvas.width / 2, 490);
+
+    const dateString = new Date().toLocaleDateString('is-IS');
+    ctx.fillStyle = '#666666';
+    ctx.font = '18px Arial';
+    ctx.fillText('Dagsetning: ' + dateString, canvas.width / 2, 540);
+    
+    const link = document.createElement('a');
+    link.download = `Vidurkenning_${studentName.replace(/\s+/g, '_')}.png`;
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+}
+</script>
+
+</body>
+</html>
